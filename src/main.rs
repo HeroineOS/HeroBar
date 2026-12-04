@@ -1259,6 +1259,9 @@ fn main() {
     };
     let height = config.bar.height.max(1);
     set_globals(&config);
+    // Hand the display to systemd/D-Bus (portals, notifications...) without
+    // needing HeroWM's --session; a no-op when HeroPortal isn't installed.
+    let _ = heroui::process::launch("command -v heroportal >/dev/null && heroportal session");
     let mut settings = Settings::panel("herobar", edge, height).class("herobar").transparent(config.bar.islands);
     settings.reserve = Some((edge, if config.bar.reserve_space { height } else { 0 }));
     if let Err(e) = heroui::run(Bar::new(config, watch), settings) {
