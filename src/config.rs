@@ -209,7 +209,7 @@ pub fn default_path() -> Option<PathBuf> {
 }
 
 /// The kinds a module name can start with ("cpu", "cpu/2", "custom/x").
-pub const KINDS: &str = "clock, cpu, memory, battery, network, volume, bluetooth, taskbar, workspaces, spacer, group/<name>, custom/<name>";
+pub const KINDS: &str = "clock, cpu, memory, battery, network, volume, bluetooth, notifications, launcher, taskbar, workspaces, spacer, group/<name>, custom/<name>";
 
 fn check_name(name: &str) -> Result<crate::modules::Kind, String> {
     crate::modules::Kind::from_name(name).ok_or_else(|| format!("unknown module kind '{name}' (built-in: {KINDS}; add /<anything> for more of one kind)"))
