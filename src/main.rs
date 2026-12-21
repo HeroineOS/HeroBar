@@ -1205,6 +1205,19 @@ fn usage() -> &'static str {
   --help                  Print this"
 }
 
+/// HeroBridge, when it's installed and turned on: start it, and give what the
+/// bar starts the variable Hyprland tools find it by.
+fn hyprland_bridge() {
+    let run = |arg: &str| std::process::Command::new("herobridge").arg(arg).output().ok().map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    if !run("status").is_some_and(|s| s.starts_with("on")) {
+        return;
+    }
+    if let Some((key, value)) = run("env").as_deref().and_then(|e| e.trim().split_once('=')) {
+        std::env::set_var(key, value);
+    }
+    let _ = heroui::process::launch("herobridge session");
+}
+
 fn main() {
     let mut args = std::env::args().skip(1);
     let mut path: Option<PathBuf> = None;
@@ -1262,6 +1275,7 @@ fn main() {
     // Hand the display to systemd/D-Bus (portals, notifications...) without
     // needing HeroWM's --session; a no-op when HeroPortal isn't installed.
     let _ = heroui::process::launch("command -v heroportal >/dev/null && heroportal session");
+    hyprland_bridge();
     let mut settings = Settings::panel("herobar", edge, height).class("herobar").transparent(config.bar.islands);
     settings.reserve = Some((edge, if config.bar.reserve_space { height } else { 0 }));
     if let Err(e) = heroui::run(Bar::new(config, watch), settings) {
